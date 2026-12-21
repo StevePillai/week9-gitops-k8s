@@ -1,0 +1,23 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-run-as-nonroot
+spec:
+  validationActions:
+    - Audit
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        !(object.metadata.namespace in ['dev', 'prod']) ||
+        (
+          object.spec.?securityContext.?runAsNonRoot.orValue(false) ||
+          (object.spec.containers + object.spec.?initContainers.orValue([])).all(c,
+            c.?securityContext.?runAsNonRoot.orValue(false)
+          )
+        )
+      message: "Containers in dev and prod must run as non-root."
