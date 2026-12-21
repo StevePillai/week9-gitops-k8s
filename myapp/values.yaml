@@ -1,9 +1,9 @@
 replicaCount: 1
 
 image:
-  repository: nginx
+  repository: nginxinc/nginx-unprivileged
   pullPolicy: IfNotPresent
-  tag: "1.27"
+  tag: "1.27-alpine"
 
 service:
   type: ClusterIP
